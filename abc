@@ -1,0 +1,69 @@
+#include <stdio.h>
+
+#define MAX 1000   /* maksymalna liczba studentów */
+
+int main(void) {
+    FILE *fin, *fout;
+    int wyniki[MAX][2];        // [i][0] – indeks, [i][1] – liczba punktów
+    int powyzej_sredniej[MAX]; // tablica indeksów studentów powyżej średniej
+    int n = 0;                 // faktyczna liczba wczytanych studentów
+    int i, j;
+    double suma = 0.0, srednia;
+
+    /* --- 1. Wczytanie danych z pliku quiz.txt do tablicy 2D --- */
+    fin = fopen("quiz.txt", "r");
+    if (fin == NULL) {
+        printf("Nie mogę otworzyć pliku quiz.txt\n");
+        return 1;
+    }
+
+    while (n < MAX && fscanf(fin, "%d %d",
+                             &wyniki[n][0], &wyniki[n][1]) == 2) {
+        suma += wyniki[n][1];
+        n++;
+    }
+    fclose(fin);
+
+    if (n == 0) {
+        printf("Brak danych w pliku.\n");
+        return 0;
+    }
+
+    /* --- 2. Obliczenie średniej liczby punktów --- */
+    srednia = suma / n;
+    printf("Srednia liczba punktow: %.2f\n", srednia);
+
+    /* --- 3. Tworzenie tablicy 1D z indeksami studentów powyżej średniej --- */
+    int liczba_powyzej = 0;
+    for (i = 0; i < n; i++) {
+        if (wyniki[i][1] > srednia) {
+            powyzej_sredniej[liczba_powyzej] = wyniki[i][0]; // zapisujemy indeks
+            liczba_powyzej++;
+        }
+    }
+
+    /* --- 4. Zapis indeksów oraz wyników do pliku quiz_wynik.txt --- */
+    fout = fopen("quiz_wynik.txt", "w");
+    if (fout == NULL) {
+        printf("Nie mogę otworzyć pliku quiz_wynik.txt do zapisu\n");
+        return 1;
+    }
+
+    // dla każdego indeksu z tablicy powyzej_sredniej znajdujemy jego wynik
+    for (j = 0; j < liczba_powyzej; j++) {
+        int indeks = powyzej_sredniej[j];
+
+        // szukamy w tablicy 2D, żeby wypisać też liczbę punktów
+        for (i = 0; i < n; i++) {
+            if (wyniki[i][0] == indeks) {
+                fprintf(fout, "%d %d\n", indeks, wyniki[i][1]);
+                break;
+            }
+        }
+    }
+
+    fclose(fout);
+
+    printf("Zapisano wyniki studentow powyzej sredniej do pliku quiz_wynik.txt\n");
+    return 0;
+}
